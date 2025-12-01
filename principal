@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treino do Dia</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+    }
+    
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .app-title {
+      font-size: 48px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 10px 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .motivation {
+      font-size: 18px;
+      color: #f0f0f0;
+      margin: 0;
+    }
+    
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .workout-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid #667eea;
+    }
+    
+    .workout-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+    
+    .workout-date {
+      font-size: 16px;
+      color: #667eea;
+      font-weight: 600;
+    }
+    
+    .workout-content {
+      line-height: 1.8;
+    }
+    
+    .exercise-section {
+      margin-bottom: 25px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .exercise-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .exercise-item {
+      padding: 12px 15px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .duration-badge {
+      display: inline-block;
+      background: #764ba2;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 15px;
+    }
+    
+    .weekly-tracker-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .week-selector {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .week-nav-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .week-nav-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+    
+    .week-nav-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .week-info {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 15px;
+    }
+    
+    .day-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid transparent;
+    }
+    
+    .day-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .day-card.completed {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: #667eea;
+    }
+    
+    .day-name {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .day-card.completed .day-name {
+      color: #ffffff;
+    }
+    
+    .check-icon {
+      font-size: 32px;
+      color: #ccc;
+    }
+    
+    .day-card.completed .check-icon {
+      color: #ffffff;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #667eea;
+      font-size: 18px;
+    }
+
+    .today-indicator {
+      font-size: 10px;
+      color: #764ba2;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .day-card.today {
+      border-color: #764ba2;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="container">
+    <header class="header">
+     <h1 class="app-title" id="appTitle">Treino do Dia</h1>
+     <p class="motivation" id="motivationText">Seu treino diário está pronto!</p>
+    </header>
+    <main class="card">
+     <div class="workout-header">
+      <h2 class="workout-title">💪 Treino Hyrox de Hoje</h2><span class="workout-date" id="todayDate"></span>
+     </div>
+     <div class="workout-content" id="workoutContent"></div>
+    </main>
+    <aside class="card">
+     <h3 class="weekly-tracker-title">📅 Seu Progresso Semanal</h3>
+     <div class="week-selector"><button class="week-nav-btn" id="prevWeekBtn" aria-label="Semana anterior">← Anterior</button> <span class="week-info" id="weekInfo"></span> <button class="week-nav-btn" id="nextWeekBtn" aria-label="Próxima semana">Próxima →</button>
+     </div>
+     <div class="days-grid" id="daysGrid"></div>
+    </aside>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "Treino do Dia",
+      motivation_text: "Seu treino diário está pronto!",
+      background_color: "#000000",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#764ba2",
+      font_family: "sans-serif",
+      font_size: 16
+    };
+
+    const workouts = [
+      {
+        name: "Força e Resistência",
+        exercises: [
+          { section: "Aquecimento (10 min)", items: ["5 min corrida leve", "Mobilidade: quadril, ombros, tornozelos", "10 burpees", "20 jumping jacks"] },
+          { section: "Bloco Principal (40 min)", items: ["1km corrida (ritmo moderado)", "50 wall balls (9kg/6kg)", "1km corrida", "50 burpees box jump over", "1km corrida", "200m farmers carry (2x24kg/2x16kg)", "1km corrida", "100 sandbag lunges"] },
+          { section: "Finalizador (10 min)", items: ["AMRAP 10 min: 10 kettlebell swings + 10 sit-ups + 10 air squats", "Alongamento"] }
+        ]
+      },
+      {
+        name: "Velocidade e Potência",
+        exercises: [
+          { section: "Aquecimento (10 min)", items: ["5 min bike ou remo", "Mobilidade dinâmica", "3 séries: 10 air squats + 5 push-ups"] },
+          { section: "Bloco Principal (40 min)", items: ["800m corrida (ritmo forte)", "80 wall balls", "800m corrida", "80 burpees", "800m corrida", "160m sled push/pull", "800m corrida", "80 rowing (calorias)"] },
+          { section: "Finalizador (10 min)", items: ["5 min corrida recuperativa", "Prancha 3x1min", "Alongamento"] }
+        ]
+      },
+      {
+        name: "Endurance Total",
+        exercises: [
+          { section: "Aquecimento (8 min)", items: ["5 min corrida + 3 min mobilidade"] },
+          { section: "Bloco Principal (45 min)", items: ["2km corrida", "100 wall balls", "1.5km corrida", "75 burpees box jump", "1km corrida", "250m farmers carry", "500m corrida", "50 sandbag cleans"] },
+          { section: "Finalizador (7 min)", items: ["Corrida leve 5 min", "Alongamento 2 min"] }
+        ]
+      },
+      {
+        name: "Power HIIT",
+        exercises: [
+          { section: "Aquecimento (10 min)", items: ["Mobilidade completa", "2 rounds: 10 push-ups + 10 squats + 10 lunges"] },
+          { section: "Bloco Principal (40 min)", items: ["4 rounds for time:", "400m corrida", "30 wall balls", "20 burpees", "100m sled push", "20 box jumps", "Descanso: 2 min entre rounds"] },
+          { section: "Finalizador (10 min)", items: ["Abs: 3x20 russian twists + 3x15 leg raises", "Alongamento"] }
+        ]
+      },
+      {
+        name: "Resistência Muscular",
+        exercises: [
+          { section: "Aquecimento (10 min)", items: ["5 min ski erg ou remo", "Mobilidade: foco em core e pernas"] },
+          { section: "Bloco Principal (40 min)", items: ["1km corrida", "100 kettlebell swings (24kg/16kg)", "800m corrida", "80 thrusters (20kg/15kg)", "600m corrida", "60 pull-ups ou ring rows", "400m corrida", "40 sandbag over shoulder"] },
+          { section: "Finalizador (10 min)", items: ["Tabata: 8 rounds de 20s work/10s rest alternando burpees e mountain climbers", "Alongamento"] }
+        ]
+      },
+      {
+        name: "Cardio Killer",
+        exercises: [
+          { section: "Aquecimento (8 min)", items: ["5 min corrida fácil", "Ativação: glúteos e core"] },
+          { section: "Bloco Principal (44 min)", items: ["8km corrida intervalada:", "1km ritmo moderado", "500m ritmo forte", "Repetir 4x", "Sem pausa entre intervalos"] },
+          { section: "Finalizador (8 min)", items: ["100 air squats for time", "Alongamento de pernas"] }
+        ]
+      },
+      {
+        name: "Full Body Challenge",
+        exercises: [
+          { section: "Aquecimento (10 min)", items: ["Mobilidade de corpo inteiro", "3 rounds: 5 inchworms + 10 spiderman lunges + 5 world's greatest stretch"] },
+          { section: "Bloco Principal (42 min)", items: ["For time:", "1500m remo", "75 wall balls", "50 burpees", "300m farmers carry", "50 box jumps (60cm/50cm)", "75 kettlebell swings", "1500m remo"] },
+          { section: "Finalizador (8 min)", items: ["Prancha: 4x45s", "Hollow hold: 4x30s", "Alongamento"] }
+        ]
+      }
+    ];
+
+    let currentWeekOffset = 0;
+    let currentWeekData = null;
+
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    function getMonday(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function getWeekStart(offset = 0) {
+      const today = new Date();
+      const monday = getMonday(today);
+      monday.setDate(monday.getDate() + (offset * 7));
+      return monday.toISOString().split('T')[0];
+    }
+
+    function getDayOfWeek() {
+      return new Date().getDay();
+    }
+
+    function getDailyWorkout() {
+      const today = new Date();
+      const dayIndex = today.getDay();
+      return workouts[dayIndex];
+    }
+
+    function renderWorkout() {
+      const workout = getDailyWorkout();
+      const content = document.getElementById('workoutContent');
+      const todayDate = document.getElementById('todayDate');
+      
+      todayDate.textContent = formatDate(new Date());
+      
+      let html = '';
+      workout.exercises.forEach(section => {
+        html += `
+          <div class="exercise-section">
+            <div class="section-title">⚡ ${section.section}</div>
+            <ul class="exercise-list">
+              ${section.items.map(item => `<li class="exercise-item">${item}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      });
+      
+      html += '<span class="duration-badge">⏱️ Duração Total: ~60 minutos</span>';
+      content.innerHTML = html;
+    }
+
+    function renderDaysGrid(weekData) {
+      const grid = document.getElementById('daysGrid');
+      const today = new Date();
+      const todayDay = today.getDay();
+      const currentWeekStart = getWeekStart(0);
+      const displayWeekStart = getWeekStart(currentWeekOffset);
+      
+      const isCurrentWeek = currentWeekStart === displayWeekStart;
+      
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const dayKey = dayNames[i];
+        const isCompleted = weekData && weekData[dayKey];
+        const isToday = isCurrentWeek && i === todayDay;
+        
+        html += `
+          <div class="day-card ${isCompleted ? 'completed' : ''} ${isToday ? 'today' : ''}" data-day="${dayKey}">
+            <div class="day-name">${dayLabels[i]}</div>
+            <div class="check-icon">${isCompleted ? '✓' : '○'}</div>
+            ${isToday ? '<div class="today-indicator">HOJE</div>' : ''}
+          </div>
+        `;
+      }
+      
+      grid.innerHTML = html;
+      
+      document.querySelectorAll('.day-card').forEach(card => {
+        card.addEventListener('click', () => toggleDay(card.dataset.day));
+      });
+    }
+
+    async function toggleDay(day) {
+      if (!currentWeekData) return;
+      
+      currentWeekData[day] = !currentWeekData[day];
+      
+      const result = await window.dataSdk.update(currentWeekData);
+      
+      if (!result.isOk) {
+        currentWeekData[day] = !currentWeekData[day];
+        showToast('Erro ao atualizar. Tente novamente.');
+      }
+    }
+
+    function updateWeekInfo() {
+      const weekInfo = document.getElementById('weekInfo');
+      const monday = new Date(getWeekStart(currentWeekOffset));
+      const sunday = new Date(monday);
+      sunday.setDate(sunday.getDate() + 6);
+      
+      weekInfo.textContent = `${formatDate(monday)} - ${formatDate(sunday)}`;
+      
+      const nextBtn = document.getElementById('nextWeekBtn');
+      const currentWeekStart = getWeekStart(0);
+      const displayWeekStart = getWeekStart(currentWeekOffset);
+      nextBtn.disabled = displayWeekStart >= currentWeekStart;
+    }
+
+    async function changeWeek(direction) {
+      currentWeekOffset += direction;
+      updateWeekInfo();
+      await loadWeekData();
+    }
+
+    async function loadWeekData() {
+      const weekStart = getWeekStart(currentWeekOffset);
+      const allData = await getAllData();
+      
+      currentWeekData = allData.find(week => week.week_start === weekStart);
+      
+      if (!currentWeekData) {
+        currentWeekData = {
+          week_start: weekStart,
+          monday: false,
+          tuesday: false,
+          wednesday: false,
+          thursday: false,
+          friday: false,
+          saturday: false,
+          sunday: false
+        };
+        
+        const result = await window.dataSdk.create(currentWeekData);
+        if (result.isOk) {
+          const updatedData = await getAllData();
+          currentWeekData = updatedData.find(week => week.week_start === weekStart);
+        }
+      }
+      
+      renderDaysGrid(currentWeekData);
+    }
+
+    function getAllData() {
+      return new Promise((resolve) => {
+        let data = [];
+        const handler = {
+          onDataChanged(newData) {
+            data = newData;
+          }
+        };
+        
+        window.dataSdk.init(handler).then(() => {
+          setTimeout(() => resolve(data), 100);
+        });
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.textContent = message;
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #333;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        z-index: 1000;
+        font-weight: 600;
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        const weekStart = getWeekStart(currentWeekOffset);
+        currentWeekData = data.find(week => week.week_start === weekStart);
+        if (currentWeekData) {
+          renderDaysGrid(currentWeekData);
+        }
+      }
+    };
+
+    async function onConfigChange(config) {
+      const appTitle = document.getElementById('appTitle');
+      const motivationText = document.getElementById('motivationText');
+      const appWrapper = document.querySelector('.app-wrapper');
+      const cards = document.querySelectorAll('.card');
+      const textElements = document.querySelectorAll('.workout-title, .weekly-tracker-title, .section-title, .exercise-item, .day-name, .week-info');
+      const buttons = document.querySelectorAll('.week-nav-btn');
+      
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      
+      appTitle.textContent = config.app_title || defaultConfig.app_title;
+      motivationText.textContent = config.motivation_text || defaultConfig.motivation_text;
+      
+      appWrapper.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+      
+      cards.forEach(card => {
+        card.style.background = config.surface_color || defaultConfig.surface_color;
+      });
+      
+      appTitle.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      appTitle.style.fontSize = `${baseSize * 3}px`;
+      
+      motivationText.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      motivationText.style.fontSize = `${baseSize * 1.125}px`;
+      
+      textElements.forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+        el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      });
+      
+      document.querySelector('.workout-title').style.fontSize = `${baseSize * 1.75}px`;
+      document.querySelector('.weekly-tracker-title').style.fontSize = `${baseSize * 1.5}px`;
+      
+      const sectionTitles = document.querySelectorAll('.section-title');
+      sectionTitles.forEach(title => {
+        title.style.fontSize = `${baseSize * 1.25}px`;
+        title.style.color = config.primary_action_color || defaultConfig.primary_action_color;
+      });
+      
+      const exerciseItems = document.querySelectorAll('.exercise-item');
+      exerciseItems.forEach(item => {
+        item.style.fontSize = `${baseSize}px`;
+        item.style.borderLeftColor = config.primary_action_color || defaultConfig.primary_action_color;
+      });
+      
+      buttons.forEach(btn => {
+        btn.style.background = config.primary_action_color || defaultConfig.primary_action_color;
+        btn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        btn.style.fontSize = `${baseSize}px`;
+      });
+      
+      const dayCards = document.querySelectorAll('.day-card.completed');
+      dayCards.forEach(card => {
+        card.style.background = `linear-gradient(135deg, ${config.primary_action_color || defaultConfig.primary_action_color} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+      });
+    }
+
+    async function init() {
+      renderWorkout();
+      updateWeekInfo();
+      
+      document.getElementById('prevWeekBtn').addEventListener('click', () => changeWeek(-1));
+      document.getElementById('nextWeekBtn').addEventListener('click', () => changeWeek(1));
+      
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (initResult.isOk) {
+        await loadWeekData();
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["motivation_text", config.motivation_text || defaultConfig.motivation_text]
+          ])
+        });
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a754f55d4a2012c',t:'MTc2NDYyMDY4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
